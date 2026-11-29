@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071514">
+<link rel="icon" href="data:,">
+<title>RIPOSTE: The Glasshouse</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--ink:#e8f4e8;--muted:#99b2a7;--mint:#9ef2c0;--gold:#ffda91;--panel:rgba(9,24,23,.78);--line:rgba(193,233,206,.16)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061110;color:var(--ink);font-family:Manrope,system-ui,sans-serif}canvas{display:block;width:100%;height:100%;touch-action:none}#game{position:fixed;inset:0}.veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,13,13,.44),transparent 25%,transparent 62%,rgba(2,13,13,.47));}
+.topbar{position:absolute;inset:22px 26px auto;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}.brand{font-size:11px;letter-spacing:.23em;font-weight:800;color:#d9ede0}.brand b{color:var(--mint)}.chapter{margin-top:7px;font:10px 'DM Mono',monospace;letter-spacing:.11em;color:#a6c1b2}.objective{text-align:right;font-size:12px;font-weight:700;color:#e4f0e2}.objective small{display:block;margin-top:6px;color:var(--muted);font:10px 'DM Mono',monospace;letter-spacing:.08em}
+.hud{position:absolute;inset:auto 26px 22px;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:14px;pointer-events:none}.healthbox,.chargebox{padding:12px 15px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px);border-radius:8px;min-width:190px}.label{font:9px 'DM Mono',monospace;letter-spacing:.16em;color:#9eb8a9;text-transform:uppercase}.hearts{display:flex;gap:7px;margin-top:9px}.heart{width:12px;height:12px;transform:rotate(45deg);border-radius:2px;background:#a6f1c0;box-shadow:0 0 11px #8df0b180}.heart.off{background:#344a42;box-shadow:none}.chargebox{justify-self:end;text-align:right}.charge-track{width:154px;height:5px;margin:9px 0 0 auto;background:#34443e;border-radius:8px;overflow:hidden}.charge-fill{height:100%;width:0;background:linear-gradient(90deg,#67d7af,#ffe2a0);box-shadow:0 0 10px #87efbd;transition:width .25s}.charge-state{margin-top:6px;font:9px 'DM Mono',monospace;color:#c3d9c8;letter-spacing:.08em}
+.controls{justify-self:center;display:flex;gap:12px;padding:10px 15px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px);border-radius:8px;color:#a8bdb0;font:9px 'DM Mono',monospace;white-space:nowrap}.controls span{color:#e6f4e9}.key{color:#e6f4e9;border:1px solid #718a7a;border-radius:3px;padding:2px 5px;margin-right:3px}
+.center{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,rgba(4,17,16,.22),rgba(3,14,14,.62));pointer-events:auto}.card{width:min(540px,calc(100% - 34px));text-align:center;padding:35px 36px 29px;background:rgba(7,22,21,.84);border:1px solid rgba(176,231,193,.25);border-radius:13px;box-shadow:0 20px 90px #0008;backdrop-filter:blur(15px)}.eyebrow{font:10px 'DM Mono',monospace;letter-spacing:.23em;color:var(--mint);text-transform:uppercase}.card h1{font-size:clamp(34px,7vw,62px);line-height:.96;letter-spacing:-.065em;margin:15px 0 12px;font-weight:800}.card h1 em{font-style:normal;color:var(--mint)}.card p{max-width:400px;margin:0 auto 22px;color:#b3c9b9;font-size:13px;line-height:1.75}.btn{border:0;border-radius:5px;padding:13px 23px;background:var(--mint);color:#082019;font:800 11px Manrope,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:transform .15s,filter .15s}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.footnote{margin-top:17px;color:#849c8f;font:9px 'DM Mono',monospace;letter-spacing:.1em}.hidden{display:none!important}.toast{position:absolute;top:17%;left:50%;transform:translateX(-50%);padding:10px 16px;border:1px solid #a9eac373;background:#102b27d9;border-radius:5px;color:#d9f9e2;font:10px 'DM Mono',monospace;letter-spacing:.12em;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:1}.wave{position:absolute;left:50%;top:27%;transform:translate(-50%,-10px);font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#d9f5df;text-shadow:0 2px 12px #000;opacity:0;transition:all .5s;pointer-events:none}.wave.show{opacity:1;transform:translate(-50%,0)}.touch{display:none;position:absolute;inset:auto 18px 22px;pointer-events:none;justify-content:space-between;align-items:end}.stick,.actionstack{pointer-events:auto}.stick{width:104px;height:104px;border:1px solid #c4e6cc55;background:#13272077;border-radius:50%;position:relative;touch-action:none}.nub{position:absolute;width:42px;height:42px;left:30px;top:30px;border-radius:50%;background:#a5edbfbb;border:1px solid #e6ffe588}.actionstack{display:flex;gap:10px;align-items:end}.touchbtn{width:58px;height:58px;border-radius:50%;border:1px solid #d5f1da88;background:#112a23d9;color:#e8f5e9;font:800 9px 'DM Mono',monospace;touch-action:none}.touchbtn.atk{background:#a1e9bc;color:#0a2017}.touchbtn.parry{width:65px;height:65px;border-color:#ffe1a0aa;color:#ffe1a0}.notice{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font:900 20px Manrope,sans-serif;letter-spacing:.18em;color:#ffe3a2;text-shadow:0 0 20px #ffe4a2;opacity:0;pointer-events:none}.notice.show{animation:flash .65s ease-out}@keyframes flash{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}100%{opacity:0;transform:translate(-50%,-75%) scale(1)}}
+@media(max-width:700px){.topbar{inset:14px 14px auto}.hud{inset:auto 12px 13px;grid-template-columns:1fr 1fr;gap:7px}.healthbox,.chargebox{min-width:0;padding:9px 11px}.chargebox{grid-column:2;grid-row:1}.charge-track{width:100%;}.controls{display:none}.touch{display:flex}.healthbox{margin-bottom:117px}.chargebox{margin-bottom:117px}.brand{font-size:10px}.chapter{font-size:8px}.objective{font-size:10px}.objective small{font-size:8px}.heart{width:10px;height:10px}.card{padding:27px 22px 23px}.card p{font-size:12px}}
+@media(min-width:701px) and (max-height:620px){.topbar{inset:12px 20px auto}.hud{inset:auto 20px 12px}.card{padding:24px}.card h1{font-size:42px}.card p{margin-bottom:13px}}
+</style>
+</head>
+<body>
+<div id="game"><div class="veil"></div>
+  <div class="topbar"><div><div class="brand">RIPOSTE <b>／</b> GLASSHOUSE</div><div class="chapter">CHAPTER 04 · THE HOLLOW CONSERVATORY</div></div><div class="objective" id="objective">Reach the conservatory gate<small>FOLLOW THE LANTERNS</small></div></div>
+  <div class="hud"><div class="healthbox"><div class="label">VITALITY</div><div class="hearts" id="hearts"></div></div><div class="controls"><div><span class="key">W A S D</span> MOVE</div><div><span class="key">SPACE</span> STRIKE</div><div><span class="key">Q</span> RIPOSTE</div></div><div class="chargebox"><div class="label">RESONANCE</div><div class="charge-track"><div class="charge-fill" id="charge"></div></div><div class="charge-state" id="chargeState">EMPTY · LAND A PERFECT PARRY</div></div></div>
+  <div class="touch" id="touch"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="actionstack"><button class="touchbtn parry" id="touchParry">PARRY</button><button class="touchbtn atk" id="touchAttack">STRIKE</button></div></div>
+  <div class="toast" id="toast"></div><div class="wave" id="wave"></div><div class="notice" id="notice">PERFECT</div>
+  <div class="center" id="start"><div class="card"><div class="eyebrow">A blade sings in the dark</div><h1>THE<br><em>GLASSHOUSE</em></h1><p>Cross the drowned conservatory. Its wardens are bound to your rhythm—meet their strike with a <strong>perfect parry</strong>, then spend the resonance to shatter their guard.</p><button class="btn" id="play">Enter the garden</button><div class="footnote">WASD MOVE · SPACE STRIKE · Q PARRY · MOUSE / TOUCH SUPPORTED</div></div></div>
+  <div class="center hidden" id="end"><div class="card"><div class="eyebrow" id="endEyebrow">The garden remembers</div><h1 id="endTitle">A QUIET<br><em>VICTORY</em></h1><p id="endText">The last ward falls. Beyond the glass, dawn has found its way in.</p><button class="btn" id="again">Walk it again</button></div></div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x071615);scene.fog=new THREE.FogExp2(0x071615,.025);
+const camera=new THREE.PerspectiveCamera(49,innerWidth/innerHeight,.1,120);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;document.querySelector('#game').prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc5f5dc,0x172923,2.5));
+const moon=new THREE.DirectionalLight(0xc8f4dc,2.2);moon.position.set(-7,16,5);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.camera.left=-22;moon.shadow.camera.right=22;moon.shadow.camera.top=26;moon.shadow.camera.bottom=-26;scene.add(moon);
+const tealLight=new THREE.PointLight(0x35d5b0,34,28);tealLight.position.set(1,5,-12);scene.add(tealLight);
+const goldLight=new THREE.PointLight(0xffbd70,24,23);goldLight.position.set(-5,4,-3);scene.add(goldLight);
+const mat=(color,roughness=.7,metalness=0,emissive=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:emissive?1.5:0});
+const mats={ground:mat(0x19302a,.94),stone:mat(0x273b35,.9),dark:mat(0x101c1b,.8),leaf:mat(0x1d5945,.72),leaf2:mat(0x2d8363,.65),gold:mat(0xd6a969,.4,.55),glass:mat(0x6cc9a5,.18,.35,0x1f775d),glow:mat(0x87f0c4,.2,.1,0x48ce9d),water:mat(0x102a2a,.22,.35),hero:mat(0x33594b,.56,.14),cloak:mat(0x17342e,.7),skin:mat(0xd8b78d,.75),blade:mat(0xc7e9d8,.22,.7,0x4a806f),enemy:mat(0x725046,.5,.18),enemyGlow:mat(0xff9269,.25,.1,0xf04c30),boss:mat(0x493640,.4,.25),bossGlow:mat(0xffcc7d,.2,.1,0xff983f)};
+function box(parent,x,y,z,sx,sy,sz,material,rx=0,ry=0,rz=0){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function sphere(parent,x,y,z,r,material,sx=1,sy=1,sz=1){const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m}
+function cylinder(parent,x,y,z,r1,r2,h,material,segments=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+// The abandoned conservatory: a flooded causeway under broken glass ribs.
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,52),mats.ground);floor.rotation.x=-Math.PI/2;floor.position.set(0,-.08,-7);floor.receiveShadow=true;scene.add(floor);
+for(let side of [-1,1]){
+  const water=new THREE.Mesh(new THREE.PlaneGeometry(5,46),mats.water);water.rotation.x=-Math.PI/2;water.position.set(side*9.3,-.13,-7);scene.add(water);
+  for(let i=0;i<8;i++){const z=10-i*4.4,x=side*(8.1+(i%2)*.5);cylinder(scene,x,1.35,z,.48,.62,2.7,mats.stone,8);cylinder(scene,x,2.75,z,.76,.76,.22,mats.gold,8);cylinder(scene,x,.08,z,.73,.68,.18,mats.stone,8);
+    // Lanterns and sculptural ferns around each column
+    sphere(scene,x,3.35,z,.17,mats.glow,1,1.5,1);const lamp=new THREE.PointLight(0x72edbd,7,5);lamp.position.set(x,3.2,z);scene.add(lamp);
+    for(let j=0;j<3;j++){const stem=cylinder(scene,side*(7.1+j*.35),.45,z+1.4+j*.4,.035,.06,.85,mats.leaf,6);stem.rotation.z=side*(.4+j*.13);const leaf=sphere(scene,side*(7.1+j*.35)+side*.28,.68,z+1.4+j*.4,.21,mats.leaf2,1.3,.28,.7);leaf.rotation.z=side*-.4;}
+  }
+}
+// Curved remnants of the glass roof, staggered to frame the path without blocking it.
+for(let z of [5,-3,-11,-19,-25]){for(let side of [-1,1]){const rib=cylinder(scene,side*5.7,5.25,z,.13,.16,9.3,mats.dark,8);rib.rotation.z=side===-1?-.82:.82;rib.castShadow=false;const glint=cylinder(scene,side*5.7,5.25,z,.045,.055,9.32,mats.glass,7);glint.rotation.z=side===-1?-.82:.82;glint.castShadow=false;}}
+for(let i=0;i<25;i++){const x=Math.sin(i*42.1)*10.4,z=9-(i*1.83)%36;const crystal=sphere(scene,x,.45+(i%3)*.2,z,.24,mats.glass,.65,1.6,.65);crystal.rotation.z=(i%2?.28:-.3);}
+// Distant gate, deliberately visible as the destination.
+for(let side of [-1,1]){cylinder(scene,side*3.4,3.5,-21.5,.4,.58,7,mats.stone,8);cylinder(scene,side*3.4,7,-21.5,.63,.63,.25,mats.gold,8);}
+box(scene,0,6.6,-21.5,7,.35,.42,mats.dark);const gateRune=box(scene,0,3.5,-21.2,.13,4.1,.12,mats.glow);gateRune.material=mats.glass;
+const gateLamp=new THREE.PointLight(0x5de6bd,22,17);gateLamp.position.set(0,4,-20);scene.add(gateLamp);
+function createHero(){const g=new THREE.Group();scene.add(g);const torso=cylinder(g,0,1.05,0,.4,.48,1.1,mats.hero,10);sphere(g,0,1.83,0,.32,mats.skin,.9,1.12,.9);const hood=sphere(g,0,1.98,-.04,.34,mats.cloak,1,1,.95);hood.position.y=2.02;
+  box(g,-.24,.42,0,.25,.82,.29,mats.cloak,0,0,-.08);box(g,.24,.42,0,.25,.82,.29,mats.hero,0,0,.08);
+  const cape=box(g,0,1.08,.32,.72,1.2,.15,mats.cloak,.08,0,0);const arm=box(g,.43,1.17,-.03,.22,.7,.22,mats.hero,0,0,-.3);
+  const weapon=new THREE.Group();weapon.position.set(.56,1.15,-.15);g.add(weapon);box(weapon,0,-.06,0,.11,.25,.11,mats.gold,0,0,-.15);const blade=box(weapon,0,.38,-.01,.09,.75,.07,mats.blade,0,0,-.15);blade.geometry=new THREE.BoxGeometry(.07,.82,.045);const tip=new THREE.ConeGeometry(.052,.19,4);const tipMesh=new THREE.Mesh(tip,mats.blade);tipMesh.position.set(0,.87,-.01);weapon.add(tipMesh);return {group:g,weapon,cape,arm};}
+const hero=createHero();const p={x:0,z:8,fx:0,fz:-1,hp:5,maxHp:5,speed:5.5,attack:0,cool:0,parry:0,invuln:0,charge:0,alive:true};
+const enemies=[];let playing=false,waveIndex=0,kills=0,flashTimer=0;const keys={};
+function createEnemy(x,z,boss=false,elite=false){const g=new THREE.Group();scene.add(g);const scale=boss?1.38:elite?1.08:1;g.scale.setScalar(scale);
+  cylinder(g,0,1.05,0,.4,.48,1.1,boss?mats.boss:mats.enemy,10);sphere(g,0,1.88,0,.34,boss?mats.boss:mats.enemy,.95,1.13,.95);
+  // The wardens wear a lit glass mask and a broken, asymmetrical mantle.
+  const mask=box(g,0,1.91,-.285,.39,.2,.08,boss?mats.bossGlow:mats.enemyGlow);sphere(g,0,2.1,0,.39,mats.dark,1,.6,1);sphere(g,-.115,1.94,-.35,.055,boss?mats.bossGlow:mats.enemyGlow);sphere(g,.115,1.94,-.35,.055,boss?mats.bossGlow:mats.enemyGlow);box(g,0,1.3,-.25,.13,.35,.035,boss?mats.bossGlow:mats.enemyGlow);
+  box(g,-.45,1.1,.07,.36,.95,.2,boss?mats.boss:mats.enemy,0,0,.12);box(g,.43,.98,0,.24,.68,.22,boss?mats.boss:mats.enemy,0,0,-.3);
+  box(g,0,.42,0,.7,.18,.46,mats.dark);const sword=new THREE.Group();sword.position.set(.56,1.1,-.12);g.add(sword);box(sword,0,0,0,.11,.24,.12,mats.gold);box(sword,0,.42,0,.1,.76,.055,boss?mats.bossGlow:mats.enemyGlow,0,0,-.1);
+  const tellMat=new THREE.MeshBasicMaterial({color:boss?0xffcc79:0xff8063,transparent:true,opacity:.8});const tell=new THREE.Mesh(new THREE.TorusGeometry(.44,.035,6,24),tellMat);tell.position.set(0,2.75,0);tell.rotation.x=Math.PI/2;g.add(tell);tell.visible=false;
+  const bg=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.11),new THREE.MeshBasicMaterial({color:0x18221f,side:THREE.DoubleSide}));bg.position.set(0,2.48,0);g.add(bg);const bar=new THREE.Mesh(new THREE.PlaneGeometry(.98,.065),new THREE.MeshBasicMaterial({color:boss?0xffc971:0x91e8b3,side:THREE.DoubleSide}));bar.position.set(0,2.48,-.01);g.add(bar);
+  const hp=boss?5:elite?3:2;const e={group:g,sword,tell,bar,bg,x,z,hp,maxHp:hp,boss,elite,state:'approach',timer:0,cooldown:Math.random()*.6,hit:false,dead:false,knockX:0,knockZ:0,phase:Math.random()*5};g.position.set(x,0,z);enemies.push(e);return e;
+}
+function spawnWave(n){waveIndex=n;const spots=n===1?[[-2.8,-1.7],[2.8,-3.3]]:n===2?[[-3.4,-8],[0,-9.4],[3.3,-8]]:[[0,-16]];
+  spots.forEach((s,i)=>createEnemy(s[0],s[1],n===3,n===2&&i===1));
+  const names=['','THE GARDEN WAKES','THORNS IN THE WATER','THE GLASS WARDEN'];showWave(names[n]);setObjective(n===3?'Break the Glass Warden':'Clear the wardens',`${enemies.filter(e=>!e.dead).length} HOSTILE${enemies.filter(e=>!e.dead).length===1?'':'S'} REMAIN`);
+}
+function setObjective(a,b){document.querySelector('#objective').innerHTML=`${a}<small>${b}</small>`}
+function showWave(text){const el=document.querySelector('#wave');el.textContent=text;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2100)}
+function toast(text){const el=document.querySelector('#toast');el.textContent=text;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1500)}
+function perfect(){p.charge=100;document.querySelector('#notice').classList.remove('show');void document.querySelector('#notice').offsetWidth;document.querySelector('#notice').classList.add('show');toast('RESONANCE PRIMED · STRIKE TO UNLEASH');}
+function startParry(){if(!playing||!p.alive)return;p.parry=.43;}
+function startAttack(){if(!playing||!p.alive||p.cool>0)return;p.attack=.34;p.cool=.48;p.didHit=false;p.swingCharged=p.charge>=100;if(p.swingCharged){p.charge=0;toast('RESONANCE RELEASED');}}
+function hurtEnemy(e,damage,dx,dz){if(e.dead)return;e.hp-=damage;e.knockX=dx;e.knockZ=dz;e.state='stun';e.timer=.54;e.sword.rotation.x=-.8;e.group.position.y=.12;if(e.hp<=0){e.dead=true;e.group.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;}});kills++;toast(e.boss?'THE WARDEN IS BROKEN':'WARDEN DISPELLED');}else if(!e.boss)toast(e.elite?'GUARD BROKEN':'HIT');}
+function playerDamage(){if(p.invuln>0||!p.alive)return;p.hp--;p.invuln=1.05;updateHud();if(p.hp<=0){p.alive=false;setTimeout(()=>finish(false),650);}else toast('HIT · FIND YOUR RHYTHM');}
+function updateHud(){const h=document.querySelector('#hearts');h.innerHTML='';for(let i=0;i<p.maxHp;i++){const d=document.createElement('i');d.className='heart'+(i>=p.hp?' off':'');h.appendChild(d);}document.querySelector('#charge').style.width=p.charge+'%';document.querySelector('#chargeState').textContent=p.charge>=100?'PRIMED · STRIKE TO RELEASE':'EMPTY · LAND A PERFECT PARRY';}
+function finish(win){playing=false;document.querySelector('#end').classList.remove('hidden');document.querySelector('#endEyebrow').textContent=win?'The garden remembers':'The garden keeps its secrets';document.querySelector('#endTitle').innerHTML=win?'A QUIET<br><em>VICTORY</em>':'THE GARDEN<br><em>CLAIMS YOU</em>';document.querySelector('#endText').textContent=win?'The last ward falls. Beyond the glass, dawn has found its way in.':'The wardens still keep the gate. Find the beat between their warning and their strike.';}
+function update(dt,time){if(!playing)return;p.cool=Math.max(0,p.cool-dt);p.parry=Math.max(0,p.parry-dt);p.invuln=Math.max(0,p.invuln-dt);p.attack=Math.max(0,p.attack-dt);
+  let mx=(keys.KeyD?1:0)-(keys.KeyA?1:0),mz=(keys.KeyS?1:0)-(keys.KeyW?1:0);if(Math.abs(touchMove.x)+Math.abs(touchMove.y)>.05){mx+=touchMove.x;mz+=touchMove.y;}const mag=Math.hypot(mx,mz);if(mag>1){mx/=mag;mz/=mag;}
+  if(mag>.01){p.x+=mx*p.speed*dt;p.z+=mz*p.speed*dt;p.fx=mx;p.fz=mz;}
+  p.x=THREE.MathUtils.clamp(p.x,-7.2,7.2);p.z=THREE.MathUtils.clamp(p.z,-23,10);
+  hero.group.position.set(p.x,0,p.z);hero.group.rotation.y=Math.atan2(-p.fx,-p.fz);hero.group.visible=p.invuln<=0||Math.floor(time*18)%2===0;
+  const swingPhase=p.attack>0?(1-p.attack/.34):0;hero.weapon.rotation.z=p.attack>0?-.2+Math.sin(swingPhase*Math.PI)*1.5:0;hero.weapon.rotation.x=p.attack>0?-.4:0;hero.cape.rotation.x=Math.sin(time*4)*.06;
+  // Damage resolves on the middle of the swing, preserving a deliberate, readable timing window.
+  if(p.attack>0&&!p.didHit&&p.attack<.22){p.didHit=true;const charged=p.swingCharged;let struck=0;for(const e of enemies){if(e.dead)continue;const dx=e.x-p.x,dz=e.z-p.z,dist=Math.hypot(dx,dz),dot=(dx*p.fx+dz*p.fz)/(dist||1);if(dist<(charged?4.5:2.55)&&(charged||dot>-.18)){hurtEnemy(e,charged?2:1,dx/(dist||1),dz/(dist||1));struck++;}}if(charged){toast(struck?'RESONANT BREAK':'RESONANCE SPENT');}}
+  let living=0;for(const e of enemies){if(e.dead){e.group.scale.multiplyScalar(Math.max(.86,1-dt*1.7));e.group.position.y-=dt*1.7;if(e.group.position.y< -1.5)e.group.visible=false;continue;}living++;e.phase+=dt;e.group.position.x=e.x+Math.sin(e.phase*2)*.035;e.group.position.z=e.z;e.sword.rotation.z=e.state==='windup'?Math.sin(time*18)*.12:0;e.tell.visible=e.state==='windup';e.tell.material.opacity=.45+Math.sin(time*22)*.35;e.bar.scale.x=Math.max(.02,e.hp/e.maxHp);e.bar.position.x=-(1-e.hp/e.maxHp)*.49;
+    const dx=p.x-e.x,dz=p.z-e.z,dist=Math.hypot(dx,dz),nx=dx/(dist||1),nz=dz/(dist||1);e.group.rotation.y=Math.atan2(-nx,-nz);
+    if(e.state==='approach'){if(dist>2.65){e.x+=nx*(e.boss?1.7:e.elite?2.2:2.7)*dt;e.z+=nz*(e.boss?1.7:e.elite?2.2:2.7)*dt;}else if(e.cooldown<=0){e.state='windup';e.timer=e.boss?.95:.76;e.hit=false;}}
+    else if(e.state==='windup'){e.timer-=dt;if(e.timer<=0){e.state='lunge';e.timer=.26;const current=Math.hypot(p.x-e.x,p.z-e.z);if(p.parry>0&&current<3.1){e.state='stun';e.timer=1.15;e.cooldown=1.8;e.x-=nx*.55;e.z-=nz*.55;perfect();}else{if(current<3.15)playerDamage();e.x+=nx*.65;e.z+=nz*.65;}}}
+    else if(e.state==='lunge'){e.timer-=dt;if(e.timer<=0){e.state='recover';e.timer=.46;}}
+    else if(e.state==='recover'){e.timer-=dt;if(e.timer<=0){e.state='approach';e.cooldown=e.boss?.5:.8;}}
+    else if(e.state==='stun'){e.timer-=dt;e.x+=e.knockX*dt*1.5;e.z+=e.knockZ*dt*1.5;if(e.timer<=0){e.state='approach';e.cooldown=.35;}}
+    e.cooldown=Math.max(0,e.cooldown-dt);e.x=THREE.MathUtils.clamp(e.x,-7.8,7.8);e.z=THREE.MathUtils.clamp(e.z,-23,9);e.group.position.x=e.x+Math.sin(e.phase*2)*.035;e.group.position.z=e.z;
+  }
+  if(living===0&&waveIndex<3){spawnWave(waveIndex+1);}else if(living===0&&waveIndex===3){setObjective('The gate is open','WALK INTO THE LIGHT');if(p.z< -18.3)finish(true);}
+  const target=new THREE.Vector3(p.x,0,p.z-2.8);camera.position.lerp(new THREE.Vector3(p.x*.62,10.6,p.z+9.5),1-Math.exp(-dt*3.2));camera.lookAt(target);
+  tealLight.intensity=31+Math.sin(time*1.5)*5;renderer.render(scene,camera);
+}
+const touchMove={x:0,y:0};let last=performance.now();
+function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;update(dt,now/1000);if(!playing)renderer.render(scene,camera);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);updateHud();camera.position.set(0,10.6,17.5);camera.lookAt(0,0,5.2);
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));});
+window.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat)return;if(e.code==='Space'||e.code==='KeyJ')startAttack();if(e.code==='KeyQ'||e.code==='KeyK')startParry();});
+window.addEventListener('keyup',e=>{keys[e.code]=false;});window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;touchMove.x=touchMove.y=0;});
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.button===2){startParry();return;}if(e.button===0)startAttack();});renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+document.querySelector('#play').addEventListener('click',()=>{document.querySelector('#start').classList.add('hidden');playing=true;spawnWave(1);});
+document.querySelector('#again').addEventListener('click',()=>location.reload());
+document.querySelector('#touchAttack').addEventListener('pointerdown',e=>{e.preventDefault();startAttack();});document.querySelector('#touchParry').addEventListener('pointerdown',e=>{e.preventDefault();startParry();});
+const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let stickPointer=null;
+stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e);});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)moveStick(e);});
+function moveStick(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),lim=r.width*.34,d=Math.hypot(dx,dy),scale=d>lim?lim/d:1;touchMove.x=dx*scale/lim;touchMove.y=dy*scale/lim;nub.style.transform=`translate(${dx*scale}px,${dy*scale}px)`;}
+function releaseStick(e){if(e.pointerId!==stickPointer)return;stickPointer=null;touchMove.x=touchMove.y=0;nub.style.transform='';}stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointercancel',releaseStick);
+</script>
+</body>
+</html>
